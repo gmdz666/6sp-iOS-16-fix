@@ -9,6 +9,7 @@ from __future__ import annotations
 
 def install(project, *, port: int = 2222, check_imports_only: bool = False) -> None:
     from plusra1n.core import PortError
+    from plusra1n.haptics_engine import install as install_haptics_engine
     from plusra1n.install import (
         InstallSSH, finalize_install, install_cryptex, install_preboot,
         install_rootfs, installation_lock, reclaim_stock_system,
@@ -83,3 +84,6 @@ def install(project, *, port: int = 2222, check_imports_only: bool = False) -> N
         system_role_placeholder(project, ssh)
         for name in ("backboardd-proximity", "virtualaudio-haptics"):
             install_system_patch(project, ssh, name)
+        # The VirtualAudio patch alone is not enough: the Taptic Engine also needs
+        # its actuator tuning files, which the vendored engine adds separately.
+        install_haptics_engine(project, ssh)

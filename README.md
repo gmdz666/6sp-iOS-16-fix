@@ -24,6 +24,16 @@ of phone APFS volumes.
 An already installed N66AP phone can import its verified boot bundle with
 `./n66ap.sh adopt --existing-bundle /path/to/n66ap-20H392-boot`.
 
+## Vibration and diagnostics (not yet tested on hardware)
+
+New installs now add the Taptic Engine files automatically, at 50% strength.
+On a phone already installed from this workspace, run `./n66ap.sh fix-vibration`
+(`./n66ap.sh remove-vibration` undoes the added files). Stop and remove them if
+the motor rattles or sounds harsh.
+
+For call or App Store failures, boot the phone, connect it over USB and run
+`python3 scripts/n66_collect_logs.py`. Read the output before sharing it.
+
 ## Source and credit
 
 This project builds on the MIT-licensed

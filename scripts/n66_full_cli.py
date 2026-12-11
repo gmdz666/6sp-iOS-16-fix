@@ -279,6 +279,22 @@ class Flow:
                         continue
                     else:
                         print(line)
+            elif command in (("n66-vibration",), ("n66-vibration-remove",)):
+                from plusra1n.core import PortError, Project  # type: ignore[import-not-found]
+                from plusra1n.haptics_engine import install as install_haptics_engine
+                from plusra1n.install import InstallSSH, installation_lock
+                from plusra1n.system_patches import install as install_system_patch
+                try:
+                    project = Project(self.engine, TARGET)
+                    ssh = InstallSSH(project, 2222)
+                    remove = command == ("n66-vibration-remove",)
+                    with installation_lock(project), sshrd.forward(project, 2222):
+                        if not remove:
+                            install_system_patch(project, ssh, "virtualaudio-haptics")
+                        install_haptics_engine(project, ssh, remove=remove)
+                except PortError as error:
+                    raise RuntimeError(f"Vibration step stopped: {error}") from None
+                result = 0
             elif command in (("n66-install",), ("n66-check-ramdisk",)):
                 from plusra1n.core import PortError, Project  # type: ignore[import-not-found]
                 from n66_flash import install as flash_install
@@ -634,6 +650,28 @@ class Flow:
         self.save("install")
         print("[+] N66AP 20H392 is installed on disk1s8. Force-restart into DFU for first boot.")
 
+    def fix_vibration(self, *, remove: bool = False) -> None:
+        """Add (or remove) the Taptic Engine files on a phone this workspace installed."""
+        if not self.done("install"):
+            raise RuntimeError("This workspace has no installation record; vibration repair needs one")
+        self.ensure_engine()
+        sys.path.insert(0, str(self.engine / "src"))
+        from plusra1n.core import Project  # type: ignore[import-not-found]
+        Project(self.engine, TARGET).record(
+            "confirmation", {"selected_by_cli": True, "unix_time": time.time()})
+        try:
+            self.ssh_is_ramdisk()
+        except RuntimeError:
+            self.require_dfu()
+            self.engine_command("boot", "ios16-sshrd")
+        else:
+            self.engine_command("n66-check-ramdisk")
+        self.engine_command("n66-vibration-remove" if remove else "n66-vibration")
+        print("[+] Done. Force-restart into DFU, then run ./n66ap.sh boot.")
+
+    def remove_vibration(self) -> None:
+        self.fix_vibration(remove=True)
+
     def adopt(self) -> None:
         from n66_boot_installed import check_import, import_bundle
 
@@ -775,7 +813,8 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("command", nargs="?", default="menu",
                     choices=("menu", "doctor", "prepare", "capture", "build", "install", "adopt", "boot",
-                             "register-phone", "configure-sileo", "full", "status"))
+                             "register-phone", "configure-sileo", "fix-vibration", "remove-vibration",
+                             "full", "status"))
     ap.add_argument("--workspace", type=Path, default=ROOT.parent / "n66ap-cli-work")
     ap.add_argument("--engine", type=Path, help="Use an existing pinned Plusra1n source checkout")
     ap.add_argument("--firmware-dir", type=Path, help="Directory with the four official IPSWs")

@@ -37,6 +37,7 @@ class FlashTests(unittest.TestCase):
                     stages[stage] = {"installation_id": "id"}
             return run
 
+        module("haptics_engine", install=action("haptics-engine"))
         module("core", PortError=type("PortError", (Exception,), {}))
         module("install", InstallSSH=lambda *_args: types.SimpleNamespace(script=action("ssh-check")),
                finalize_install=action("finalize", "install-finalize"),
@@ -67,6 +68,7 @@ class FlashTests(unittest.TestCase):
         self.assertLess(calls.index("cryptex"), calls.index("preboot"))
         self.assertLess(calls.index("preboot"), calls.index("finalize"))
         self.assertLess(calls.index("finalize"), calls.index("backboardd-proximity"))
+        self.assertLess(calls.index("virtualaudio-haptics"), calls.index("haptics-engine"))
 
     def test_real_bundled_imports_before_any_media_or_device_action(self):
         root = Path(__file__).resolve().parents[1]
