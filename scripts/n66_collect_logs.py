@@ -16,7 +16,7 @@ from pathlib import Path
 
 PROCESSES = re.compile(
     r"\b(installd|appstored|itunesstored|fairplayd[.\w]*|amfid|mobileactivationd|"
-    r"CommCenter\w*|callservicesd|mediaserverd|audiomxd)\b")
+    r"CommCenter\w*|callservicesd|mediaserverd|audiomxd|FairPlay\w*|AppleMobileFileIntegrity)\b")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
 LONG_NUMBER = re.compile(r"\+?\d{8,}")
 LONG_HEX = re.compile(r"\b(?:[0-9a-fA-F]{40}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{16})\b")
